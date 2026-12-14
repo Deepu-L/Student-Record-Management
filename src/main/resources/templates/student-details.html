@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | Student Record Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <div class="brand-badge">RM</div>
+                <div>
+                    <div class="brand-title">Campus Core</div>
+                    <div class="brand-subtitle">Academic Records</div>
+                </div>
+            </div>
+
+            <nav class="nav-links">
+                <a th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/students}" class="nav-link active">All Students</a>
+                <a th:href="@{/students/new}" class="nav-link">Add New Student</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="admin-chip">
+                Signed in as
+                <strong>Administrator</strong>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-secondary btn-full">Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title" th:text="${student.fullName}">Student Name</h1>
+                <p class="page-subtitle" th:text="${student.roleDescription}">Student Role Summary</p>
+            </div>
+            <div class="action-group">
+                <a th:href="@{/students/edit/{id}(id=${student.id})}" class="btn btn-primary">Edit Details</a>
+                <a th:href="@{/students/delete-confirm/{id}(id=${student.id})}" class="btn btn-danger">Delete</a>
+                <a th:href="@{/students}" class="btn btn-secondary">Back to List</a>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="glass-card">
+            <h2 class="card-title">Complete Student Profile</h2>
+            <div class="details-grid">
+                <div class="detail-box">
+                    <div class="detail-label">Student ID</div>
+                    <div class="detail-value" th:text="${student.id}">1</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">USN</div>
+                    <div class="detail-value"><span class="usn-badge" th:text="${student.usn}">USN</span></div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Department</div>
+                    <div class="detail-value" th:text="${student.department}">Department</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Semester</div>
+                    <div class="detail-value" th:text="'Semester ' + ${student.semester}">Semester 1</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Email Address</div>
+                    <div class="detail-value" th:text="${student.email}">email@college.edu</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Phone Number</div>
+                    <div class="detail-value" th:text="${student.phoneNumber}">9876543210</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Gender</div>
+                    <div class="detail-value" th:text="${student.gender}">Gender</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Date of Birth</div>
+                    <div class="detail-value" th:text="${student.dateOfBirth}">2004-05-14</div>
+                </div>
+                <div class="detail-box" style="grid-column: 1 / -1;">
+                    <div class="detail-label">Address</div>
+                    <div class="detail-value" th:text="${student.address}">Address</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div class="marks-section-header" style="border-top: none; padding-top: 0;">
+                <h2 class="card-title" style="margin-bottom: 0;">Academic Marks (5 Subjects)</h2>
+                <span th:if="${student.hasMarks()}"
+                      th:class="${student.resultStatus == 'Pass' ? 'result-badge-pass' : 'result-badge-fail'}"
+                      th:text="${student.resultStatus + ' • Grade ' + student.grade}">Pass</span>
+            </div>
+
+            <div class="marks-grid">
+                <div class="detail-box">
+                    <div class="detail-label">Subject 1</div>
+                    <div class="detail-value" th:text="${student.subject1Marks != null ? student.subject1Marks + ' / 100' : '--'}">--</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Subject 2</div>
+                    <div class="detail-value" th:text="${student.subject2Marks != null ? student.subject2Marks + ' / 100' : '--'}">--</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Subject 3</div>
+                    <div class="detail-value" th:text="${student.subject3Marks != null ? student.subject3Marks + ' / 100' : '--'}">--</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Subject 4</div>
+                    <div class="detail-value" th:text="${student.subject4Marks != null ? student.subject4Marks + ' / 100' : '--'}">--</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-label">Subject 5</div>
+                    <div class="detail-value" th:text="${student.subject5Marks != null ? student.subject5Marks + ' / 100' : '--'}">--</div>
+                </div>
+            </div>
+
+            <div class="marks-summary-row">
+                <div class="marks-stat-box">
+                    <div class="marks-stat-label">Total Marks</div>
+                    <div class="marks-stat-value" th:text="${student.hasMarks() ? student.totalMarks + ' / 500' : '--'}">0 / 500</div>
+                </div>
+                <div class="marks-stat-box">
+                    <div class="marks-stat-label">Percentage</div>
+                    <div class="marks-stat-value" th:text="${student.hasMarks() ? student.percentage + '%' : '--'}">0.0%</div>
+                </div>
+                <div class="marks-stat-box">
+                    <div class="marks-stat-label">Grade</div>
+                    <div class="marks-stat-value" th:text="${student.grade}">N/A</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Campus Core</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        :root {
+            --lux-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --lux-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --glass-bg: rgba(15, 23, 42, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent-indigo: #6366f1;
+            --accent-violet: #a855f7;
+            --accent-cyan: #38bdf8;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== Animated Aurora Orbs & Subtle Grid ===== */
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .aurora-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.32;
+            animation: drift 14s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 440px;
+            height: 440px;
+            background: radial-gradient(circle, var(--accent-indigo), transparent 70%);
+            top: -120px;
+            left: -80px;
+        }
+
+        .orb-2 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, var(--accent-violet), transparent 70%);
+            bottom: -140px;
+            right: -60px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, var(--accent-cyan), transparent 70%);
+            top: 40%;
+            right: 25%;
+            opacity: 0.16;
+            animation-delay: -9s;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(45px, 35px) scale(1.14);
+            }
+        }
+
+        /* ===== 3D Perspective Stage ===== */
+        .login-stage {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            perspective: 1200px;
+        }
+
+        .lux-login-card {
+            position: relative;
+            overflow: hidden;
+            padding: 36px 32px;
+            border-radius: 28px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                0 30px 64px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+            animation: cardEntrance 0.8s var(--lux-spring) forwards;
+        }
+
+        .lux-login-card:hover {
+            border-color: rgba(165, 180, 252, 0.35);
+            box-shadow:
+                0 36px 74px rgba(0, 0, 0, 0.65),
+                0 0 36px rgba(99, 102, 241, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        /* Cursor-Tracking Spotlight Glare */
+        .lux-login-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(129, 140, 248, 0.18), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lux-login-card:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(28px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Wrong Password Shake Animation */
+        .shake-error {
+            animation: cardEntrance 0.5s var(--lux-spring), errorShake 0.45s ease-in-out 0.15s;
+        }
+
+        @keyframes errorShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-10px);
+            }
+
+            40% {
+                transform: translateX(10px);
+            }
+
+            60% {
+                transform: translateX(-6px);
+            }
+
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        /* ===== Header & Brand Badge ===== */
+        .login-top {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .lux-badge {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 14px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            box-shadow: 0 12px 26px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.35s var(--lux-bounce);
+        }
+
+        .lux-login-card:hover .lux-badge {
+            transform: scale(1.06) rotate(-3deg);
+        }
+
+        .login-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0 0 6px;
+            background: linear-gradient(135deg, #ffffff 30%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-sub {
+            font-size: 0.86rem;
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        /* ===== Alerts ===== */
+        .lux-alert {
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(12px);
+        }
+
+        .lux-alert-error {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.38);
+            color: #fecaca;
+        }
+
+        .lux-alert-success {
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            color: #bbf7d0;
+        }
+
+        .error-action-link {
+            align-self: flex-start;
+            background: rgba(248, 113, 113, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .error-action-link:hover {
+            background: rgba(248, 113, 113, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* ===== Form Inputs & Password Toggle ===== */
+        .lux-field {
+            margin-bottom: 18px;
+        }
+
+        .lux-field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .lux-field:focus-within label {
+            color: #a5b4fc;
+        }
+
+        .input-shell {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            width: 17px;
+            height: 17px;
+            color: #64748b;
+            pointer-events: none;
+            transition: color 0.25s ease;
+        }
+
+        .input-shell:focus-within .input-icon {
+            color: #818cf8;
+        }
+
+         .lux-input {
+            width: 100%;
+            padding: 13px 44px 13px 46px !important;
+            border-radius: 14px;
+            background: rgba(10, 15, 30, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            font-size: 0.94rem;
+            transition: all 0.25s var(--lux-spring);
+            box-sizing: border-box;
+        }
+
+        .modal-glass .lux-input {
+           padding: 13px 16px !important;
+        }
+
+        .lux-input:hover {
+            border-color: rgba(129, 140, 248, 0.4);
+            background: rgba(10, 15, 30, 0.8);
+        }
+
+        .lux-input:focus {
+            outline: none;
+            border-color: #818cf8;
+            background: rgba(10, 15, 30, 0.92);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            right: 12px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .toggle-pass-btn:hover {
+            color: #e2e8f0;
+            transform: scale(1.1);
+        }
+
+        /* ===== Utility Row (Forgot & Change Password Links) ===== */
+        .auth-links-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: -4px 0 22px;
+            font-size: 0.82rem;
+        }
+
+        .text-link-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .text-link-btn:hover {
+            color: #a5b4fc;
+            transform: translateY(-1px);
+        }
+
+        /* ===== Shimmering Submit Button ===== */
+        .btn-lux-submit {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            box-shadow: 0 12px 26px rgba(99, 102, 241, 0.35);
+            cursor: pointer;
+            transition: transform 0.28s var(--lux-bounce), box-shadow 0.28s ease;
+        }
+
+        .btn-lux-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+            transform: skewX(-22deg);
+            transition: left 0.65s ease;
+        }
+
+        .btn-lux-submit:hover {
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 18px 34px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-lux-submit:hover::after {
+            left: 145%;
+        }
+
+        .btn-lux-submit:active {
+            transform: scale(0.97);
+        }
+
+        .hint-footer {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .hint-footer strong {
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* ===== Glass Modal for Forgot / Change Password ===== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-glass {
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px;
+            padding: 28px;
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transform: translateY(24px) scale(0.95);
+            transition: transform 0.4s var(--lux-bounce);
+        }
+
+        .modal-backdrop.open .modal-glass {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin: 0;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(248, 113, 113, 0.4);
+            color: #ffffff;
+        }
+
+        /* Segmented Tab Switcher */
+        .modal-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 5px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 9px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(168, 85, 247, 0.35));
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Password Strength Bar */
+        .strength-bar-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .strength-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .strength-text {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .modal-feedback {
+            display: none;
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+        }
+
+        .modal-feedback.show-ok {
+            display: block;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            color: #bbf7d0;
+        }
+
+        .modal-feedback.show-err {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            color: #fecaca;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="aurora-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="login-stage">
+        <div id="loginCard" th:classappend="${param.error} ? ' shake-error' : ''" class="lux-login-card">
+            <div class="login-top">
+                <div class="lux-badge">RM</div>
+                <h1 class="login-title">Campus Core</h1>
+                <p class="login-sub">Administrator Authentication Portal</p>
+            </div>
+
+            <!-- Wrong Password Alert with Direct Recovery Trigger -->
+            <div th:if="${param.error}" class="lux-alert lux-alert-error">
+                <span>Invalid username or password. Please verify your credentials.</span>
+                <button type="button" class="error-action-link" onclick="openAuthModal('forgot')">
+                    Forgot or Need to Change Password?
+                </button>
+            </div>
+
+            <!-- Logout Alert -->
+            <div th:if="${param.logout}" class="lux-alert lux-alert-success">
+                <span>You have been securely signed out.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="lux-field">
+                    <label for="username">Admin Username</label>
+                    <div class="input-shell">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <input type="text" id="username" name="username" class="lux-input"
+                            placeholder="Enter admin username" required autofocus>
+                    </div>
+                </div>
+
+                <div class="lux-field">
+                    <label for="password">Password</label>
+                    <div class="input-shell">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <input type="password" id="password" name="password" class="lux-input"
+                            placeholder="Enter password" required>
+                        <button type="button" class="toggle-pass-btn" id="togglePass"
+                            aria-label="Toggle password visibility">
+                            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-links-row">
+                    <button type="button" class="text-link-btn" onclick="openAuthModal('forgot')">Forgot
+                        Password?</button>
+                    <button type="button" class="text-link-btn" onclick="openAuthModal('change')">Change
+                        Password</button>
+                </div>
+
+                <button type="submit" class="btn-lux-submit">Sign In to Dashboard</button>
+            </form>
+
+            <div class="hint-footer">
+                Default Credentials: <strong>admin</strong> / <strong>admin123</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot / Change Password Glass Modal -->
+    <div class="modal-backdrop" id="authModal">
+        <div class="modal-glass">
+            <div class="modal-head">
+                <h2 class="modal-title">Account Security</h2>
+                <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-tabs">
+                <button type="button" class="tab-btn active" id="tabForgot" onclick="switchTab('forgot')">Forgot
+                    Password</button>
+                <button type="button" class="tab-btn" id="tabChange" onclick="switchTab('change')">Change
+                    Password</button>
+            </div>
+
+            <!-- Forgot Password Panel -->
+            <div class="tab-panel active" id="panelForgot">
+                <div class="lux-field">
+                    <label for="recoverUser">Admin Username</label>
+                    <input type="text" id="recoverUser" class="lux-input" style="padding-left: 14px;"
+                        placeholder="e.g. admin">
+                </div>
+                <div class="lux-field">
+                    <label for="recoveryKey">Institution Recovery Key</label>
+                    <input type="text" id="recoveryKey" class="lux-input" style="padding-left: 14px;"
+                        placeholder="Enter key (Default: CAMPUS-2026)">
+                </div>
+                <button type="button" class="btn-lux-submit" onclick="handleForgotPassword()">Verify &amp;
+                    Recover</button>
+                <div id="forgotFeedback" class="modal-feedback"></div>
+            </div>
+
+            <!-- Change Password Panel -->
+            <div class="tab-panel" id="panelChange">
+                <div class="lux-field">
+                    <label for="currentPass">Current Password</label>
+                    <input type="password" id="currentPass" class="lux-input" style="padding-left: 14px;"
+                        placeholder="Enter current password">
+                </div>
+                <div class="lux-field">
+                    <label for="newPass">New Password</label>
+                    <input type="password" id="newPass" class="lux-input" style="padding-left: 14px;"
+                        placeholder="Enter new password" oninput="checkStrength(this.value)">
+                    <div class="strength-bar-track">
+                        <div class="strength-bar-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Password strength: waiting for input</div>
+                </div>
+                <div class="lux-field">
+                    <label for="confirmPass">Confirm New Password</label>
+                    <input type="password" id="confirmPass" class="lux-input" style="padding-left: 14px;"
+                        placeholder="Re-enter new password">
+                </div>
+                <button type="button" class="btn-lux-submit" onclick="handleChangePassword()">Update Password</button>
+                <div id="changeFeedback" class="modal-feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 3D Tilt & Cursor-Tracking Glare on Login Card
+        const card = document.getElementById('loginCard');
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const rotateY = ((x / rect.width) - 0.5) * 10;
+            const rotateX = ((0.5 - (y / rect.height))) * 10;
+
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            card.style.setProperty('--x', `${x}px`);
+            card.style.setProperty('--y', `${y}px`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        // 2. Show / Hide Password Toggle
+        const passInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('togglePass');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        toggleBtn.addEventListener('click', () => {
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+            eyeIcon.innerHTML = isHidden
+                ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+                : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+        });
+
+        // 3. Modal Controls
+        const authModal = document.getElementById('authModal');
+
+        function openAuthModal(tab) {
+            switchTab(tab);
+            authModal.classList.add('open');
+        }
+
+        function closeAuthModal() {
+            authModal.classList.remove('open');
+        }
+
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) closeAuthModal();
+        });
+
+        function switchTab(tab) {
+            document.getElementById('tabForgot').classList.toggle('active', tab === 'forgot');
+            document.getElementById('tabChange').classList.toggle('active', tab === 'change');
+            document.getElementById('panelForgot').classList.toggle('active', tab === 'forgot');
+            document.getElementById('panelChange').classList.toggle('active', tab === 'change');
+        }
+
+        // 4. Live Password Strength Meter
+        function checkStrength(val) {
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            const levels = [
+                { w: '0%', c: 'transparent', t: 'Password strength: waiting for input' },
+                { w: '25%', c: '#ef4444', t: 'Strength: Weak' },
+                { w: '50%', c: '#f59e0b', t: 'Strength: Fair' },
+                { w: '75%', c: '#38bdf8', t: 'Strength: Good' },
+                { w: '100%', c: '#22c55e', t: 'Strength: Strong' }
+            ];
+            const lvl = val.length === 0 ? levels[0] : levels[Math.max(1, score)];
+            fill.style.width = lvl.w;
+            fill.style.background = lvl.c;
+            text.textContent = lvl.t;
+        }
+
+        // 5. Forgot Password Handler
+        function handleForgotPassword() {
+            const user = document.getElementById('recoverUser').value.trim();
+            const key = document.getElementById('recoveryKey').value.trim();
+            const fb = document.getElementById('forgotFeedback');
+
+            if (user === 'admin' && key === 'CAMPUS-2026') {
+                fb.className = 'modal-feedback show-ok';
+                fb.innerHTML = 'Identity verified. Default credentials: <strong>admin</strong> / <strong>admin123</strong>.';
+            } else {
+                fb.className = 'modal-feedback show-err';
+                fb.textContent = 'Verification failed. Use username "admin" and recovery key "CAMPUS-2026".';
+            }
+        }
+
+        // 6. Change Password Handler
+        function handleChangePassword() {
+            const cur = document.getElementById('currentPass').value;
+            const next = document.getElementById('newPass').value;
+            const conf = document.getElementById('confirmPass').value;
+            const fb = document.getElementById('changeFeedback');
+
+            if (!cur || !next || !conf) {
+                fb.className = 'modal-feedback show-err';
+                fb.textContent = 'Please fill in all password fields.';
+                return;
+            }
+            if (next.length < 6) {
+                fb.className = 'modal-feedback show-err';
+                fb.textContent = 'New password must be at least 6 characters long.';
+                return;
+            }
+            if (next !== conf) {
+                fb.className = 'modal-feedback show-err';
+                fb.textContent = 'New password and confirmation do not match.';
+                return;
+            }
+
+            fb.className = 'modal-feedback show-ok';
+            fb.textContent = 'Password validated. To persist this change in Spring Security, connect this form to a /change-password endpoint.';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,44 @@
+### Maven Build Output ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.jar
+*.war
+*.ear
+*.class
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### VS Code & Eclipse ###
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+### Environment & Local Secrets ###
+.env
+.env.*
+!.env.example
+src/main/resources/application-local.properties
+src/main/resources/application-prod.properties
+
+### GitHub Upgrade Temp Logs ###
+.github/java-upgrade/
+
+### macOS & OS Files ###
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+### Logs & Crash Dumps ###
+*.log
+logs/
+hs_err_pid*
+replay_pid*

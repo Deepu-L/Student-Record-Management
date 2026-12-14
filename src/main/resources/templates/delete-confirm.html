@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Delete | Student Record Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card" style="max-width: 500px;">
+        <h1 class="page-title" style="font-size: 1.55rem; margin-bottom: 10px;">Confirm Deletion</h1>
+        <p class="page-subtitle" style="margin-bottom: 20px;">
+            Are you sure you want to permanently delete this student record? This action cannot be undone.
+        </p>
+
+        <div class="detail-box" style="margin-bottom: 24px;">
+            <div class="detail-label">Selected Student</div>
+            <div class="detail-value" th:text="${student.fullName}">Name</div>
+            <div class="page-subtitle" style="margin-top: 6px;">
+                USN: <strong th:text="${student.usn}">USN</strong> &bull;
+                <span th:text="${student.department}">Department</span>
+            </div>
+        </div>
+
+        <div class="action-group">
+            <form th:action="@{/students/delete/{id}(id=${student.id})}" method="post">
+                <button type="submit" class="btn btn-danger">Yes, Delete Permanently</button>
+            </form>
+            <a th:href="@{/students}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

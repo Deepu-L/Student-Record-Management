@@ -1,0 +1,11 @@
+.git/
+.gitignore
+.github/java-upgrade/
+.vscode/
+.idea/
+.DS_Store
+**/.DS_Store
+target/
+*.log
+.env
+.env.*

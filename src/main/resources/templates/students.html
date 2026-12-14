@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Students | Student Record Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Table Header & Count Pill */
+        .table-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .table-heading {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #f8fafc;
+            letter-spacing: 0.3px;
+        }
+
+        .count-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #c7d2fe;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.22));
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Standout Student Row Hover Effect */
+        .student-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .student-table tbody tr.student-row {
+            background: rgba(255, 255, 255, 0.025);
+            transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+            border-radius: 12px;
+        }
+
+        .student-table tbody tr.student-row td {
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .student-table tbody tr.student-row td:first-child {
+            border-left: 3px solid transparent;
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .student-table tbody tr.student-row td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .student-table tbody tr.student-row:hover {
+            transform: translateY(-3px) scale(1.008);
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.14), rgba(56, 189, 248, 0.08));
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 24px rgba(99, 102, 241, 0.28);
+            cursor: pointer;
+        }
+
+        .student-table tbody tr.student-row:hover td {
+            border-top-color: rgba(165, 180, 252, 0.48);
+            border-bottom-color: rgba(165, 180, 252, 0.48);
+            color: #ffffff;
+        }
+
+        .student-table tbody tr.student-row:hover td:first-child {
+            border-left-color: #818cf8;
+        }
+
+        .student-table tbody tr.student-row:hover td:last-child {
+            border-right-color: rgba(129, 140, 248, 0.35);
+        }
+
+        /* Student Name + Initials Avatar */
+        .student-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .student-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+            flex-shrink: 0;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .student-row:hover .student-avatar {
+            transform: scale(1.1);
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.65);
+        }
+
+        /* Glow on USN & Action Buttons during Row Hover */
+        .student-row:hover .usn-badge {
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.45);
+            border-color: rgba(129, 140, 248, 0.6);
+        }
+
+        .action-group .btn {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        }
+
+        .action-group .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-badge">SR</div>
+                    <div>
+                        <div class="brand-title">SRMS Portal</div>
+                        <div class="brand-subtitle">Academic Records</div>
+                    </div>
+                </div>
+
+                <nav class="nav-links">
+                    <a th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+                    <a th:href="@{/students}" class="nav-link active">All Students</a>
+                    <a th:href="@{/students/new}" class="nav-link">Add New Student</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="admin-chip">
+                    Signed in as
+                    <strong>Administrator</strong>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-secondary btn-full">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Student Records</h1>
+                    <p class="page-subtitle">Search, filter, view, edit, and manage student profiles</p>
+                </div>
+                <a th:href="@{/students/new}" class="btn btn-primary">+ Add Student</a>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+            <!-- Search & Filter Form -->
+            <div class="glass-card">
+                <form th:action="@{/students}" method="get" class="filter-bar">
+                    <div class="form-group">
+                        <label for="keyword">Search by Name or USN</label>
+                        <input type="text" id="keyword" name="keyword" th:value="${keyword}"
+                            placeholder="e.g. Aarav or 1AM24AI001">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="department">
+                            <option value="">All Departments</option>
+                            <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"
+                                th:selected="${dept == selectedDepartment}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="semester">Semester</label>
+                        <select id="semester" name="semester">
+                            <option value="">All Semesters</option>
+                            <option th:each="sem : ${semesters}" th:value="${sem}" th:text="'Semester ' + ${sem}"
+                                th:selected="${sem == selectedSemester}"></option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/students}" class="btn btn-secondary">Reset</a>
+                </form>
+            </div>
+
+            <!-- Student Table -->
+            <div class="glass-card">
+                <div class="table-header-bar">
+                    <span class="table-heading">Enrolled Students</span>
+                    <span class="count-pill" th:text="${#lists.size(students)} + ' Records Found'">0 Records
+                        Found</span>
+                </div>
+
+                <div class="table-wrapper" th:if="${!#lists.isEmpty(students)}">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>USN</th>
+                                <th>Full Name</th>
+                                <th>Department</th>
+                                <th>Semester</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="student-row clickable-student-row" th:each="student : ${students}"
+                                th:attr="data-student-id=${student.id}">
+                                <td th:text="${student.id}">1</td>
+                                <td><span class="usn-badge" th:text="${student.usn}">USN</span></td>
+                                <td>
+                                    <div class="student-name-cell">
+                                        <span class="student-avatar"
+                                            th:text="${student.fullName != null and !student.fullName.isEmpty() ? #strings.toUpperCase(#strings.substring(student.fullName, 0, 1)) : 'S'}">A</span>
+                                        <span th:text="${student.fullName}">Full Name</span>
+                                    </div>
+                                </td>
+                                <td th:text="${student.department}">Department</td>
+                                <td><span class="sem-pill" th:text="'Sem ' + ${student.semester}">Sem 1</span></td>
+                                <td th:text="${student.phoneNumber}">9876543210</td>
+                                <td>
+                                    <div class="action-group">
+                                        <a th:href="@{/students/{id}(id=${student.id})}"
+                                            th:attr="data-student-modal-id=${student.id}"
+                                            class="btn btn-secondary btn-sm">View</a>
+                                        <a th:href="@{/students/edit/{id}(id=${student.id})}"
+                                            class="btn btn-primary btn-sm">Edit</a>
+                                        <a th:href="@{/students/delete-confirm/{id}(id=${student.id})}"
+                                            class="btn btn-danger btn-sm">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${#lists.isEmpty(students)}" class="page-subtitle">
+                    No matching student records found. Try clearing filters or add a new student.
+                </div>
+            </div>
+        </main>
+    </div>
+    <script th:src="@{/js/student-modal.js}"></script>
+</body>
+
+</html>

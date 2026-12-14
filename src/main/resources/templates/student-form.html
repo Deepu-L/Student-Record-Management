@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit Student' : 'Add New Student'} + ' | Campus Core'">Student Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        :root {
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --smooth: cubic-bezier(0.25, 0.8, 0.25, 1);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent-1: #6366f1;
+            --accent-2: #a855f7;
+            --accent-3: #38bdf8;
+        }
+
+        body {
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(95px);
+            opacity: 0.26;
+            pointer-events: none;
+            z-index: 0;
+            animation: driftOrb 14s ease-in-out infinite alternate;
+        }
+
+        .orb-a {
+            width: 360px;
+            height: 360px;
+            background: var(--accent-1);
+            top: -100px;
+            right: 8%;
+        }
+
+        .orb-b {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-2);
+            bottom: -60px;
+            left: 20%;
+            animation-delay: -6s;
+        }
+
+        @keyframes driftOrb {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(35px, 28px) scale(1.12);
+            }
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Two-Column Workspace: Live 3D ID Card + Form */
+        .form-workspace {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 1080px) {
+            .form-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== 3D Holographic Live ID Card ===== */
+        .id-card-stage {
+            perspective: 1000px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .holo-id-card {
+            position: relative;
+            border-radius: 24px;
+            padding: 24px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(15, 23, 42, 0.72));
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+            overflow: hidden;
+            opacity: 0;
+            animation: cardEnter 0.7s var(--spring) forwards;
+        }
+
+        .holo-id-card:hover {
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(99, 102, 241, 0.28);
+        }
+
+        /* Moving Holographic Glare Layer */
+        .holo-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 55%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .holo-id-card:hover .holo-glare {
+            opacity: 1;
+        }
+
+        .id-top-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            transform: translateZ(20px);
+        }
+
+        .id-org {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            color: #c7d2fe;
+        }
+
+        .id-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: rgba(99, 102, 241, 0.22);
+            border: 1px solid rgba(129, 140, 248, 0.4);
+            color: #e0e7ff;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #38bdf8;
+            box-shadow: 0 0 8px #38bdf8;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 0.6;
+            }
+        }
+
+        .id-avatar-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 22px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            box-shadow: 0 12px 26px rgba(99, 102, 241, 0.4);
+            transform: translateZ(30px);
+            transition: transform 0.35s var(--spring);
+        }
+
+        .holo-id-card:hover .id-avatar-ring {
+            transform: translateZ(40px) scale(1.05);
+        }
+
+        .id-student-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+            word-break: break-word;
+            transform: translateZ(24px);
+        }
+
+        .id-student-usn {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: #a5b4fc;
+            margin-bottom: 18px;
+            transform: translateZ(20px);
+        }
+
+        .id-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateZ(18px);
+        }
+
+        .id-meta-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .id-meta-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .id-meta-value {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Live Completion Progress Meter */
+        .progress-panel {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .progress-pct {
+            color: #a5b4fc;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            box-shadow: 0 0 14px rgba(99, 102, 241, 0.65);
+            transition: width 0.45s var(--spring);
+        }
+
+        /* ===== Elevated Glass Form Card ===== */
+        .elevated-form-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            opacity: 0;
+            animation: cardEnter 0.7s var(--spring) 0.1s forwards;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Interactive Form Controls */
+        .elevated-form-card .form-group {
+            position: relative;
+            transition: transform 0.25s var(--spring);
+        }
+
+        .elevated-form-card .form-group:hover {
+            transform: translateY(-2px);
+        }
+
+        .elevated-form-card .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: #cbd5e1;
+            transition: color 0.2s ease;
+        }
+
+        .elevated-form-card .form-group:focus-within label {
+            color: #a5b4fc;
+        }
+
+        .elevated-form-card input,
+        .elevated-form-card select,
+        .elevated-form-card textarea {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            color: #f8fafc;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, transform 0.2s ease;
+        }
+
+        .elevated-form-card input:hover,
+        .elevated-form-card select:hover,
+        .elevated-form-card textarea:hover {
+            border-color: rgba(129, 140, 248, 0.45);
+            background: rgba(15, 23, 42, 0.72);
+        }
+
+        .elevated-form-card input:focus,
+        .elevated-form-card select:focus,
+        .elevated-form-card textarea:focus {
+            outline: none;
+            border-color: #818cf8;
+            background: rgba(15, 23, 42, 0.85);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.22), 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .elevated-form-card input.is-filled,
+        .elevated-form-card select.is-filled,
+        .elevated-form-card textarea.is-filled {
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        /* Shimmering Primary Submit Button */
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            padding: 12px 26px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: transform 0.25s var(--spring), box-shadow 0.25s ease;
+        }
+
+        .btn-shimmer::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.65s ease;
+        }
+
+        .btn-shimmer:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 28px rgba(99, 102, 241, 0.45);
+        }
+
+        .btn-shimmer:hover::after {
+            left: 140%;
+        }
+
+        .btn-shimmer:active,
+        .btn-secondary:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-badge">RM</div>
+                    <div>
+                        <div class="brand-title">Campus Core</div>
+                        <div class="brand-subtitle">Academic Records</div>
+                    </div>
+                </div>
+
+                <nav class="nav-links">
+                    <a th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+                    <a th:href="@{/students}" th:classappend="${isEdit ? ' active' : ''}" class="nav-link">All
+                        Students</a>
+                    <a th:href="@{/students/new}" th:classappend="${!isEdit ? ' active' : ''}" class="nav-link">Add New
+                        Student</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="admin-chip">
+                    Signed in as
+                    <strong>Administrator</strong>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-secondary btn-full">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${isEdit ? 'Edit Student Details' : 'Add New Student'}">Student Form
+                    </h1>
+                    <p class="page-subtitle">Enter complete personal and academic information</p>
+                </div>
+                <a th:href="@{/students}" class="btn btn-secondary">Back to List</a>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+            <div class="form-workspace">
+                <!-- Left Column: Live 3D Holographic Student ID Card -->
+                <div class="id-card-stage">
+                    <div class="holo-id-card" id="holoCard">
+                        <div class="holo-glare"></div>
+
+                        <div class="id-top-strip">
+                            <span class="id-org">Campus Core ID</span>
+                            <span class="id-status-pill">
+                                <span class="status-dot"></span>
+                                <span th:text="${isEdit ? 'Editing' : 'Live Preview'}">Live Preview</span>
+                            </span>
+                        </div>
+
+                        <div class="id-avatar-ring" id="cardInitials">ST</div>
+                        <div class="id-student-name" id="cardName">Student Name</div>
+                        <div class="id-student-usn" id="cardUsn">USN PENDING</div>
+
+                        <div class="id-meta-grid">
+                            <div class="id-meta-item">
+                                <div class="id-meta-label">Department</div>
+                                <div class="id-meta-value" id="cardDept">Not Selected</div>
+                            </div>
+                            <div class="id-meta-item">
+                                <div class="id-meta-label">Semester</div>
+                                <div class="id-meta-value" id="cardSem">--</div>
+                            </div>
+                            <div class="id-meta-item">
+                                <div class="id-meta-label">Gender</div>
+                                <div class="id-meta-value" id="cardGender">--</div>
+                            </div>
+                            <div class="id-meta-item">
+                                <div class="id-meta-label">Contact</div>
+                                <div class="id-meta-value" id="cardPhone">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Form Completion Bar -->
+                    <div class="progress-panel">
+                        <div class="progress-header">
+                            <span>Profile Completion</span>
+                            <span class="progress-pct" id="progressPct">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Student Form -->
+                <div class="elevated-form-card">
+                    <form id="studentForm"
+                        th:action="${isEdit} ? @{/students/update/{id}(id=${student.id})} : @{/students/save}"
+                        th:object="${student}" method="post">
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" id="fullName" th:field="*{fullName}" placeholder="Enter full name"
+                                    required>
+                                <span class="field-error" th:if="${#fields.hasErrors('fullName')}"
+                                    th:errors="*{fullName}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="usn">USN (University Seat Number)</label>
+                                <input type="text" id="usn" th:field="*{usn}" placeholder="e.g. 1AM24AI001" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('usn')}" th:errors="*{usn}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" th:field="*{email}" placeholder="student@college.edu"
+                                    required>
+                                <span class="field-error" th:if="${#fields.hasErrors('email')}"
+                                    th:errors="*{email}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phoneNumber">Phone Number</label>
+                                <input type="text" id="phoneNumber" th:field="*{phoneNumber}"
+                                    placeholder="10-digit mobile number" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('phoneNumber')}"
+                                    th:errors="*{phoneNumber}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select id="gender" th:field="*{gender}" required>
+                                    <option value="">Select Gender</option>
+                                    <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"></option>
+                                </select>
+                                <span class="field-error" th:if="${#fields.hasErrors('gender')}"
+                                    th:errors="*{gender}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dateOfBirth">Date of Birth</label>
+                                <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" required>
+                                <span class="field-error" th:if="${#fields.hasErrors('dateOfBirth')}"
+                                    th:errors="*{dateOfBirth}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <select id="department" th:field="*{department}" required>
+                                    <option value="">Select Department</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}">
+                                    </option>
+                                </select>
+                                <span class="field-error" th:if="${#fields.hasErrors('department')}"
+                                    th:errors="*{department}"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="semester">Semester</label>
+                                <select id="semester" th:field="*{semester}" required>
+                                    <option value="">Select Semester</option>
+                                    <option th:each="sem : ${semesters}" th:value="${sem}"
+                                        th:text="'Semester ' + ${sem}"></option>
+                                </select>
+                                <span class="field-error" th:if="${#fields.hasErrors('semester')}"
+                                    th:errors="*{semester}"></span>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="address">Residential Address</label>
+                                <textarea id="address" th:field="*{address}" placeholder="Enter complete address"
+                                    required></textarea>
+                                <span class="field-error" th:if="${#fields.hasErrors('address')}"
+                                    th:errors="*{address}"></span>
+                            </div>
+
+                            <!-- 5 Subjects Marks Entry -->
+                            <div class="form-group full-width">
+                                <div class="marks-section-header">
+                                    <span class="marks-section-title">Subject Marks (Out of 100 each)</span>
+                                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                        <button type="button" id="randomizeMarksBtn" class="btn btn-secondary btn-sm"
+                                            style="border-radius: 999px;">Randomize Marks</button>
+                                        <span class="marks-live-pill" id="marksLivePill">Total: 0 / 500 &bull; 0.0%</span>
+                                    </div>
+                                </div>
+                                <div class="marks-grid">
+                                    <div class="form-group">
+                                        <label for="subject1Marks">Subject 1</label>
+                                        <input type="number" id="subject1Marks" th:field="*{subject1Marks}" min="0"
+                                            max="100" placeholder="0 - 100" required>
+                                        <span class="field-error" th:if="${#fields.hasErrors('subject1Marks')}"
+                                            th:errors="*{subject1Marks}"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="subject2Marks">Subject 2</label>
+                                        <input type="number" id="subject2Marks" th:field="*{subject2Marks}" min="0"
+                                            max="100" placeholder="0 - 100" required>
+                                        <span class="field-error" th:if="${#fields.hasErrors('subject2Marks')}"
+                                            th:errors="*{subject2Marks}"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="subject3Marks">Subject 3</label>
+                                        <input type="number" id="subject3Marks" th:field="*{subject3Marks}" min="0"
+                                            max="100" placeholder="0 - 100" required>
+                                        <span class="field-error" th:if="${#fields.hasErrors('subject3Marks')}"
+                                            th:errors="*{subject3Marks}"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="subject4Marks">Subject 4</label>
+                                        <input type="number" id="subject4Marks" th:field="*{subject4Marks}" min="0"
+                                            max="100" placeholder="0 - 100" required>
+                                        <span class="field-error" th:if="${#fields.hasErrors('subject4Marks')}"
+                                            th:errors="*{subject4Marks}"></span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="subject5Marks">Subject 5</label>
+                                        <input type="number" id="subject5Marks" th:field="*{subject5Marks}" min="0"
+                                            max="100" placeholder="0 - 100" required>
+                                        <span class="field-error" th:if="${#fields.hasErrors('subject5Marks')}"
+                                            th:errors="*{subject5Marks}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-shimmer"
+                                th:text="${isEdit ? 'Update Student Record' : 'Save Student Record'}">Save</button>
+                            <a th:href="@{/students}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 1. 3D Holographic Card Tilt & Moving Glare
+        const holoCard = document.getElementById('holoCard');
+        holoCard.addEventListener('mousemove', (e) => {
+            const rect = holoCard.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const rotateY = ((x / rect.width) - 0.5) * 18;
+            const rotateX = ((0.5 - (y / rect.height))) * 18;
+
+            holoCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            holoCard.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+            holoCard.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+        });
+
+        holoCard.addEventListener('mouseleave', () => {
+            holoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        // 2. Live ID Card Sync & Form Completion Progress
+        const fields = {
+            fullName: document.getElementById('fullName'),
+            usn: document.getElementById('usn'),
+            email: document.getElementById('email'),
+            phoneNumber: document.getElementById('phoneNumber'),
+            gender: document.getElementById('gender'),
+            dateOfBirth: document.getElementById('dateOfBirth'),
+            department: document.getElementById('department'),
+            semester: document.getElementById('semester'),
+            address: document.getElementById('address'),
+            subject1Marks: document.getElementById('subject1Marks'),
+            subject2Marks: document.getElementById('subject2Marks'),
+            subject3Marks: document.getElementById('subject3Marks'),
+            subject4Marks: document.getElementById('subject4Marks'),
+            subject5Marks: document.getElementById('subject5Marks')
+        };
+
+        const markFields = [
+            fields.subject1Marks,
+            fields.subject2Marks,
+            fields.subject3Marks,
+            fields.subject4Marks,
+            fields.subject5Marks
+        ];
+
+        function syncPreviewAndProgress() {
+            const nameVal = fields.fullName.value.trim();
+            const usnVal = fields.usn.value.trim().toUpperCase();
+            const deptVal = fields.department.value;
+            const semVal = fields.semester.value;
+            const genderVal = fields.gender.value;
+            const phoneVal = fields.phoneNumber.value.trim();
+
+            // Update initials
+            if (nameVal) {
+                const parts = nameVal.split(/\s+/);
+                const initials = parts.length > 1
+                    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                    : nameVal.substring(0, 2).toUpperCase();
+                document.getElementById('cardInitials').textContent = initials;
+            } else {
+                document.getElementById('cardInitials').textContent = 'ST';
+            }
+
+            document.getElementById('cardName').textContent = nameVal || 'Student Name';
+            document.getElementById('cardUsn').textContent = usnVal || 'USN PENDING';
+            document.getElementById('cardDept').textContent = deptVal || 'Not Selected';
+            document.getElementById('cardSem').textContent = semVal ? `Semester ${semVal}` : '--';
+            document.getElementById('cardGender').textContent = genderVal || '--';
+            document.getElementById('cardPhone').textContent = phoneVal || '--';
+
+            // Update live marks summary
+            let marksSum = 0;
+            let marksEntered = 0;
+            markFields.forEach(input => {
+                if (input && input.value.trim() !== '') {
+                    const num = Math.max(0, Math.min(100, parseInt(input.value, 10) || 0));
+                    marksSum += num;
+                    marksEntered++;
+                }
+            });
+            const marksPct = marksEntered > 0 ? ((marksSum / 500) * 100).toFixed(1) : '0.0';
+            const marksPill = document.getElementById('marksLivePill');
+            if (marksPill) {
+                marksPill.textContent = `Total: ${marksSum} / 500 • ${marksPct}%`;
+            }
+
+            // Calculate completion percentage
+            const allInputs = Object.values(fields);
+            let filledCount = 0;
+            allInputs.forEach(input => {
+                if (input && input.value.trim() !== '') {
+                    filledCount++;
+                    input.classList.add('is-filled');
+                } else if (input) {
+                    input.classList.remove('is-filled');
+                }
+            });
+
+            const pct = Math.round((filledCount / allInputs.length) * 100);
+            document.getElementById('progressPct').textContent = `${pct}%`;
+            document.getElementById('progressFill').style.width = `${pct}%`;
+        }
+
+        Object.values(fields).forEach(input => {
+            if (input) {
+                input.addEventListener('input', syncPreviewAndProgress);
+                input.addEventListener('change', syncPreviewAndProgress);
+            }
+        });
+
+        // Initialize immediately (populates card automatically in Edit mode)
+        syncPreviewAndProgress();
+
+        // 3. One-Click Randomize Marks Helper
+        const randomizeMarksBtn = document.getElementById('randomizeMarksBtn');
+        if (randomizeMarksBtn) {
+            randomizeMarksBtn.addEventListener('click', () => {
+                markFields.forEach(input => {
+                    if (input) {
+                        input.value = Math.floor(Math.random() * 52) + 48;
+                    }
+                });
+                syncPreviewAndProgress();
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | Student Record Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card" style="max-width: 500px; text-align: center;">
+        <h1 class="page-title" th:text="${errorTitle != null ? errorTitle : 'Something Went Wrong'}">Error</h1>
+        <p class="page-subtitle" style="margin: 14px 0 24px;"
+           th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred while processing your request.'}">
+            Error details
+        </p>
+        <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+</div>
+</body>
+</html>
