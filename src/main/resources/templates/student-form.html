@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title th:text="${isEdit ? 'Edit Student' : 'Add New Student'} + ' | Campus Core'">Student Form</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style>
@@ -76,6 +76,52 @@
         @media (max-width: 1080px) {
             .form-workspace {
                 grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .elevated-form-card {
+                order: 1;
+            }
+
+            .id-card-stage {
+                order: 2;
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-header .btn {
+                width: 100%;
+            }
+
+            .holo-id-card {
+                padding: 16px 14px;
+                border-radius: 20px;
+            }
+
+            .id-avatar-ring {
+                width: 42px;
+                height: 42px;
+                border-radius: 13px;
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+
+            .id-student-name {
+                font-size: 1.08rem;
+            }
+
+            .id-marks-pills {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .elevated-form-card {
+                padding: 18px 14px;
+                border-radius: 20px;
+            }
+
+            .elevated-form-card .form-grid {
+                gap: 14px;
             }
         }
 
@@ -244,6 +290,61 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        /* Live 5-Subject Marks Strip inside ID Card */
+        .id-marks-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateZ(16px);
+        }
+
+        .id-marks-preview-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .id-marks-preview-head span:last-child {
+            color: #c7d2fe;
+        }
+
+        .id-marks-pills {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .id-mark-chip {
+            text-align: center;
+            padding: 5px 4px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .form-section-label {
+            grid-column: 1 / -1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #a5b4fc;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 4px;
         }
 
         /* Live Completion Progress Meter */
@@ -489,6 +590,20 @@
                                 <div class="id-meta-value" id="cardPhone">--</div>
                             </div>
                         </div>
+
+                        <div class="id-marks-preview">
+                            <div class="id-marks-preview-head">
+                                <span>5-Subject Marks</span>
+                                <span id="cardMarksTotal">0 / 500 &bull; 0.0%</span>
+                            </div>
+                            <div class="id-marks-pills">
+                                <span class="id-mark-chip" id="cardMark1">S1: --</span>
+                                <span class="id-mark-chip" id="cardMark2">S2: --</span>
+                                <span class="id-mark-chip" id="cardMark3">S3: --</span>
+                                <span class="id-mark-chip" id="cardMark4">S4: --</span>
+                                <span class="id-mark-chip" id="cardMark5">S5: --</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Live Form Completion Bar -->
@@ -510,6 +625,8 @@
                         th:object="${student}" method="post">
 
                         <div class="form-grid">
+                            <div class="form-section-label">Personal Details</div>
+
                             <div class="form-group">
                                 <label for="fullName">Full Name</label>
                                 <input type="text" id="fullName" th:field="*{fullName}" placeholder="Enter full name"
@@ -556,6 +673,8 @@
                                 <span class="field-error" th:if="${#fields.hasErrors('dateOfBirth')}"
                                     th:errors="*{dateOfBirth}"></span>
                             </div>
+
+                            <div class="form-section-label">Academic &amp; Contact Details</div>
 
                             <div class="form-group">
                                 <label for="department">Department</label>
@@ -648,24 +767,56 @@
         </main>
     </div>
 
+    <!-- Mobile-Only Floating iOS Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a th:href="@{/dashboard}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="2"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="2"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="2"></rect>
+            </svg>
+            <span>Dashboard</span>
+        </a>
+        <a th:href="@{/students}" th:classappend="${isEdit ? ' active' : ''}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>All Students</span>
+        </a>
+        <a th:href="@{/students/new}" th:classappend="${!isEdit ? ' active' : ''}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Add Student</span>
+        </a>
+    </nav>
+
     <script>
-        // 1. 3D Holographic Card Tilt & Moving Glare
+        // 1. 3D Holographic Card Tilt & Moving Glare (desktop hover devices)
         const holoCard = document.getElementById('holoCard');
-        holoCard.addEventListener('mousemove', (e) => {
-            const rect = holoCard.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const rotateY = ((x / rect.width) - 0.5) * 18;
-            const rotateX = ((0.5 - (y / rect.height))) * 18;
+        if (window.matchMedia('(hover: hover)').matches) {
+            holoCard.addEventListener('mousemove', (e) => {
+                const rect = holoCard.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateY = ((x / rect.width) - 0.5) * 18;
+                const rotateX = ((0.5 - (y / rect.height))) * 18;
 
-            holoCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-            holoCard.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
-            holoCard.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-        });
+                holoCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                holoCard.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+                holoCard.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+            });
 
-        holoCard.addEventListener('mouseleave', () => {
-            holoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        });
+            holoCard.addEventListener('mouseleave', () => {
+                holoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
 
         // 2. Live ID Card Sync & Form Completion Progress
         const fields = {
@@ -719,20 +870,28 @@
             document.getElementById('cardGender').textContent = genderVal || '--';
             document.getElementById('cardPhone').textContent = phoneVal || '--';
 
-            // Update live marks summary
+            // Update live marks summary & ID card marks chips
             let marksSum = 0;
             let marksEntered = 0;
-            markFields.forEach(input => {
+            markFields.forEach((input, idx) => {
+                const chip = document.getElementById(`cardMark${idx + 1}`);
                 if (input && input.value.trim() !== '') {
                     const num = Math.max(0, Math.min(100, parseInt(input.value, 10) || 0));
                     marksSum += num;
                     marksEntered++;
+                    if (chip) chip.textContent = `S${idx + 1}: ${num}`;
+                } else {
+                    if (chip) chip.textContent = `S${idx + 1}: --`;
                 }
             });
             const marksPct = marksEntered > 0 ? ((marksSum / 500) * 100).toFixed(1) : '0.0';
             const marksPill = document.getElementById('marksLivePill');
             if (marksPill) {
                 marksPill.textContent = `Total: ${marksSum} / 500 • ${marksPct}%`;
+            }
+            const cardMarksTotal = document.getElementById('cardMarksTotal');
+            if (cardMarksTotal) {
+                cardMarksTotal.textContent = `${marksSum} / 500 • ${marksPct}%`;
             }
 
             // Calculate completion percentage

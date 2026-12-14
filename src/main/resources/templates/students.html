@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>All Students | Student Record Management System</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style>
@@ -129,6 +129,124 @@
             transform: translateY(-2px);
             filter: brightness(1.15);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .page-header .btn {
+                width: 100%;
+            }
+
+            .filter-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-bar .form-group {
+                grid-column: 1 / -1;
+            }
+
+            .student-table {
+                border-spacing: 0;
+            }
+
+            .student-table thead {
+                display: none;
+            }
+
+            .student-table tbody {
+                display: block;
+                width: 100%;
+            }
+
+            .student-table tbody tr.student-row {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 6px 10px;
+                align-items: center;
+                padding: 13px 12px;
+                margin-bottom: 10px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.035);
+            }
+
+            .student-table tbody tr.student-row:last-child {
+                margin-bottom: 0;
+            }
+
+            .student-table tbody tr.student-row td,
+            .student-table tbody tr.student-row td:first-child,
+            .student-table tbody tr.student-row td:last-child {
+                border: none;
+                border-radius: 0;
+                padding: 0;
+            }
+
+            .student-table tbody tr.student-row td:first-child {
+                display: none;
+            }
+
+            .student-table tbody tr.student-row td:nth-child(3) {
+                grid-column: 1 / 2;
+                grid-row: 1;
+                min-width: 0;
+            }
+
+            .student-table tbody tr.student-row td:nth-child(2) {
+                grid-column: 2 / 3;
+                grid-row: 1;
+                justify-self: end;
+            }
+
+            .student-table tbody tr.student-row td:nth-child(4) {
+                grid-column: 1 / 2;
+                grid-row: 2;
+                font-size: 0.82rem;
+                color: #cbd5e1;
+            }
+
+            .student-table tbody tr.student-row td:nth-child(5) {
+                grid-column: 2 / 3;
+                grid-row: 2;
+                justify-self: end;
+            }
+
+            .student-table tbody tr.student-row td:nth-child(6) {
+                grid-column: 1 / -1;
+                grid-row: 3;
+                font-size: 0.8rem;
+                color: #94a3b8;
+            }
+
+            .student-table tbody tr.student-row td:nth-child(6)::before {
+                content: "Phone: ";
+                color: #64748b;
+            }
+
+            .student-table tbody tr.student-row td:last-child {
+                grid-column: 1 / -1;
+                grid-row: 4;
+                margin-top: 6px;
+                padding-top: 8px;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .student-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 0.74rem;
+            }
+
+            .action-group {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+
+            .action-group .btn {
+                width: 100%;
+                padding: 7px 6px;
+                font-size: 0.8rem;
+            }
         }
     </style>
 </head>
@@ -264,6 +382,37 @@
             </div>
         </main>
     </div>
+
+    <!-- Mobile-Only Floating iOS Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a th:href="@{/dashboard}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="2"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="2"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="2"></rect>
+            </svg>
+            <span>Dashboard</span>
+        </a>
+        <a th:href="@{/students}" class="mobile-nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>All Students</span>
+        </a>
+        <a th:href="@{/students/new}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Add Student</span>
+        </a>
+    </nav>
+
     <script th:src="@{/js/student-modal.js}"></script>
 </body>
 

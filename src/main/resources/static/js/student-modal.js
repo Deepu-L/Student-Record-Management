@@ -121,8 +121,10 @@
             const tierClass = !hasScore ? '' : (numericScore >= 85 ? 'tier-high' : (numericScore < 55 ? 'tier-low' : ''));
             return `
                 <div class="modal-subject-card ${tierClass}" data-target-score="${hasScore ? numericScore : ''}" style="animation: cardSlideIn 0.35s cubic-bezier(0.22,1,0.36,1) ${idx * 0.05}s both;">
-                    <div class="modal-subject-label">${escapeHtml(sub.label)}</div>
-                    <div class="modal-subject-score">${hasScore ? `<span class="modal-score-num" data-score="${numericScore}">0</span> <span style="font-size:0.75rem;color:#94a3b8;font-weight:500;">/ 100</span>` : '--'}</div>
+                    <div class="modal-subject-top">
+                        <div class="modal-subject-label">${escapeHtml(sub.label)}</div>
+                        <div class="modal-subject-score">${hasScore ? `<span class="modal-score-num" data-score="${numericScore}">0</span><span style="font-size:0.72rem;color:#94a3b8;font-weight:500;">/100</span>` : '--'}</div>
+                    </div>
                     <div class="modal-subject-bar">
                         <div class="modal-subject-fill" data-width="${numericScore}" style="width: 0%;"></div>
                     </div>

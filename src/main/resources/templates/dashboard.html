@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dashboard | Campus Core</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style>
@@ -602,6 +602,179 @@
             background: rgba(99, 102, 241, 0.1);
             border-color: rgba(165, 180, 252, 0.35);
         }
+
+        @media (max-width: 768px) {
+            .lux-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .lux-title {
+                font-size: 1.48rem;
+            }
+
+            .lux-header .btn-lux {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .spotlight-bar {
+                padding: 9px 12px;
+                border-radius: 14px;
+                margin-bottom: 16px;
+                gap: 10px;
+            }
+
+            .search-icon {
+                width: 15px;
+                height: 15px;
+            }
+
+            .spotlight-input {
+                font-size: 16px;
+            }
+
+            .kbd-hint {
+                display: none;
+            }
+
+            .lux-card {
+                padding: 16px 14px;
+                border-radius: 18px;
+            }
+
+            .bento-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+
+            .bento-grid .kpi-card:last-child {
+                grid-column: 1 / -1;
+            }
+
+            .kpi-card {
+                min-height: 112px;
+                padding: 14px;
+            }
+
+            .kpi-icon-box {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+            }
+
+            .kpi-icon-box svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .ring-svg {
+                width: 36px;
+                height: 36px;
+            }
+
+            .kpi-value {
+                font-size: 1.85rem;
+            }
+
+            .kpi-label {
+                font-size: 0.76rem;
+            }
+
+            .dept-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .lux-table {
+                border-spacing: 0;
+            }
+
+            .lux-table thead {
+                display: none;
+            }
+
+            .lux-table tbody {
+                display: block;
+                width: 100%;
+            }
+
+            .lux-table tbody tr {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 6px 10px;
+                align-items: center;
+                padding: 13px 12px;
+                margin-bottom: 10px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.035);
+            }
+
+            .lux-table tbody tr:last-child {
+                margin-bottom: 0;
+            }
+
+            .lux-table tbody tr td,
+            .lux-table tbody tr td:first-child,
+            .lux-table tbody tr td:last-child {
+                border: none;
+                border-radius: 0;
+                padding: 0;
+            }
+
+            .lux-table tbody tr td:nth-child(2) {
+                grid-column: 1 / 2;
+                grid-row: 1;
+                display: flex;
+                align-items: center;
+                font-weight: 600;
+                min-width: 0;
+            }
+
+            .lux-table tbody tr td:nth-child(1) {
+                grid-column: 2 / 3;
+                grid-row: 1;
+                justify-self: end;
+            }
+
+            .lux-table tbody tr td:nth-child(3) {
+                grid-column: 1 / 2;
+                grid-row: 2;
+                font-size: 0.82rem;
+                color: #cbd5e1;
+            }
+
+            .lux-table tbody tr td:nth-child(4) {
+                grid-column: 2 / 3;
+                grid-row: 2;
+                justify-self: end;
+            }
+
+            .lux-table tbody tr td:nth-child(5) {
+                grid-column: 1 / -1;
+                grid-row: 3;
+                margin-top: 6px;
+                padding-top: 8px;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .lux-table tbody tr td:nth-child(5) .btn {
+                width: 100%;
+            }
+
+            .avatar-chip {
+                width: 26px;
+                height: 26px;
+                border-radius: 8px;
+                font-size: 0.72rem;
+                margin-right: 8px;
+                flex-shrink: 0;
+            }
+        }
     </style>
 </head>
 
@@ -842,6 +1015,36 @@
             </div>
         </main>
     </div>
+
+    <!-- Mobile-Only Floating iOS Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a th:href="@{/dashboard}" class="mobile-nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="2"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="2"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="2"></rect>
+            </svg>
+            <span>Dashboard</span>
+        </a>
+        <a th:href="@{/students}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>All Students</span>
+        </a>
+        <a th:href="@{/students/new}" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Add Student</span>
+        </a>
+    </nav>
 
     <script th:src="@{/js/student-modal.js}"></script>
     <script>

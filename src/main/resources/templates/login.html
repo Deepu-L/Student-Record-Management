@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin Login | Campus Core</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style>
@@ -20,11 +20,14 @@
         body {
             margin: 0;
             min-height: 100vh;
-            overflow: hidden;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: calc(16px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
         }
 
         /* ===== Animated Aurora Orbs & Subtle Grid ===== */
@@ -607,6 +610,65 @@
             border: 1px solid rgba(248, 113, 113, 0.35);
             color: #fecaca;
         }
+
+        @media (max-width: 640px) {
+            .login-stage {
+                padding: 14px;
+            }
+
+            .lux-login-card {
+                padding: 26px 18px;
+                border-radius: 22px;
+            }
+
+            .lux-badge {
+                width: 44px;
+                height: 44px;
+                border-radius: 14px;
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+
+            .input-icon {
+                width: 15px;
+                height: 15px;
+            }
+
+            .toggle-pass-btn svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .login-title {
+                font-size: 1.44rem;
+            }
+
+            .lux-input {
+                font-size: 16px !important;
+                min-height: 48px;
+            }
+
+            .btn-lux-submit {
+                min-height: 48px;
+                font-size: 1rem;
+            }
+
+            .auth-links-row {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .modal-backdrop {
+                padding: 12px;
+            }
+
+            .modal-glass {
+                padding: 22px 18px;
+                border-radius: 22px;
+                max-height: 88dvh;
+                overflow-y: auto;
+            }
+        }
     </style>
 </head>
 
@@ -755,23 +817,25 @@
     </div>
 
     <script>
-        // 1. 3D Tilt & Cursor-Tracking Glare on Login Card
+        // 1. 3D Tilt & Cursor-Tracking Glare on Login Card (desktop hover devices)
         const card = document.getElementById('loginCard');
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const rotateY = ((x / rect.width) - 0.5) * 10;
-            const rotateX = ((0.5 - (y / rect.height))) * 10;
+        if (window.matchMedia('(hover: hover)').matches) {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateY = ((x / rect.width) - 0.5) * 10;
+                const rotateX = ((0.5 - (y / rect.height))) * 10;
 
-            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-            card.style.setProperty('--x', `${x}px`);
-            card.style.setProperty('--y', `${y}px`);
-        });
+                card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+            });
 
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
 
         // 2. Show / Hide Password Toggle
         const passInput = document.getElementById('password');
